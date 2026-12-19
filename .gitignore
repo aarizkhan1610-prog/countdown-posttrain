@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+uv.lock
+
+# generated data and artifacts (regenerate with scripts/make_data.py)
+data/
+checkpoints/
+logs/
+wandb/
+*.eval
+.env
