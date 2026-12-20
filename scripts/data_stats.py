@@ -74,6 +74,15 @@ def describe(name: str, rows: list[dict], solve: int) -> None:
     print(f"  target              : min {min(targets)}, median {int(statistics.median(targets))}, max {max(targets)}")
     print("  numbers used by ref :", dict(sorted(used.items())))
     print("  operator mix        :", {o: f"{c / total_ops:.0%}" for o, c in ops.most_common()})
+    has = {o: sum(o in r["solution"] for r in rows) / len(rows) for o in "+-*/"}
+    print("  solutions using op  :", {o: f"{v:.0%}" for o, v in has.items()})
+    if "ops" in rows[0]:
+        sigs = Counter(r["ops"] for r in rows)
+        print(f"  op signatures ({len(sigs)}) :", ", ".join(f"{s}={c / len(rows):.0%}" for s, c in sigs.most_common()))
+        shapes = Counter(r["shape"] for r in rows if r["n_used"] >= 4)
+        if shapes:
+            tot = sum(shapes.values())
+            print("  shape (4+ numbers)  :", {s: f"{c / tot:.0%}" for s, c in shapes.items()})
 
     if solve:
         counts = []
