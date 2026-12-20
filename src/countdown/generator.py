@@ -27,9 +27,11 @@ class Problem:
 
 # Difficulty presets. "ood" is deliberately harder than anything in train.
 PRESETS: dict[str, dict] = {
-    "easy": dict(n_nums=(3, 3), num_range=(1, 50), target_range=(10, 200)),
-    "standard": dict(n_nums=(3, 4), num_range=(1, 100), target_range=(10, 1000)),
-    "ood": dict(n_nums=(5, 6), num_range=(1, 100), target_range=(100, 5000)),
+    # min_used: the reference solution must combine at least this many numbers.
+    # Without it, about half of "standard" problems were one-step a+b or a-b.
+    "easy": dict(n_nums=(3, 3), num_range=(1, 50), target_range=(10, 200), min_used=2),
+    "standard": dict(n_nums=(3, 4), num_range=(1, 100), target_range=(10, 1000), min_used=3),
+    "ood": dict(n_nums=(5, 6), num_range=(1, 100), target_range=(100, 5000), min_used=4),
 }
 
 
@@ -59,6 +61,7 @@ def generate_problem(
     n_nums: tuple[int, int],
     num_range: tuple[int, int],
     target_range: tuple[int, int],
+    min_used: int = 2,
     split: str = "train",
     idx: int = 0,
     max_tries: int = 1000,
@@ -66,8 +69,7 @@ def generate_problem(
     for _ in range(max_tries):
         n = rng.randint(*n_nums)
         nums = [rng.randint(*num_range) for _ in range(n)]
-        # Use at least 2 numbers, at most all of them.
-        k = rng.randint(2, n)
+        k = rng.randint(min(min_used, n), n)
         pool = [(v, str(v)) for v in rng.sample(nums, k)]
         ok = True
         while len(pool) > 1:

@@ -10,6 +10,7 @@ def test_reference_solutions_are_valid():
             lo, hi = PRESETS[preset]["target_range"]
             assert lo <= p.target <= hi
             assert p.target not in p.nums
+            assert len(res.numbers_used) >= PRESETS[preset]["min_used"]
 
 
 def test_deterministic_and_unique():
